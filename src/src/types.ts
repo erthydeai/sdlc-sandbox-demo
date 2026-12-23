@@ -20,6 +20,11 @@ export interface HealthResponse {
   service: "order-intake";
 }
 
+export interface OrderListResponse {
+  orders: Order[];
+  count: number;
+}
+
 export interface ErrorResponse {
   error: string;
 }

@@ -22,6 +22,12 @@ export class OrderStore {
     return this.orders.get(id);
   }
 
+  list(customerId?: string): Order[] {
+    return Array.from(this.orders.values())
+      .filter((order) => customerId === undefined || order.customerId === customerId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
   clear(): void {
     this.orders.clear();
   }

@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { OrderStore } from "./store.js";
-import type { ErrorResponse, HealthResponse, Order } from "./types.js";
+import type { ErrorResponse, HealthResponse, Order, OrderListResponse } from "./types.js";
 import { parseCreateOrderBody } from "./validate.js";
 
 async function readJson(req: IncomingMessage): Promise<unknown> {
@@ -44,6 +44,18 @@ export function createApp(store: OrderStore): Server {
 
       if (method === "GET" && pathname === "/health") {
         const body: HealthResponse = { status: "ok", service: "order-intake" };
+        sendJson(res, 200, body);
+        return;
+      }
+
+      if (method === "GET" && pathname === "/orders") {
+        const customerId = url.searchParams.get("customerId");
+        if (customerId !== null && customerId.trim().length === 0) {
+          sendError(res, 400, "customerId must not be blank");
+          return;
+        }
+        const orders = store.list(customerId ?? undefined);
+        const body: OrderListResponse = { orders, count: orders.length };
         sendJson(res, 200, body);
         return;
       }
