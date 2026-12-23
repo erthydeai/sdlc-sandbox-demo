@@ -71,7 +71,11 @@ infra/            Bicep modules, APIM policy, OIDC bootstrap script
    curl -s -X POST http://localhost:3000/orders \
      -H 'content-type: application/json' \
      -d '{"customerId":"cust-1","sku":"WIDGET-01","quantity":2}'
+   curl -s 'http://localhost:3000/orders'
+   curl -s 'http://localhost:3000/orders?customerId=cust-1'
    ```
+
+   `GET /orders` lists orders newest-first, optionally filtered by an exact `customerId`.
 
 ## Azure OIDC bootstrap
 

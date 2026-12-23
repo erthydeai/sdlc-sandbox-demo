@@ -34,6 +34,43 @@ describe("Order Intake HTTP API", () => {
     assert.deepEqual(await response.json(), { status: "ok", service: "order-intake" });
   });
 
+  it("GET /orders lists and filters orders newest-first", async () => {
+    store.clear();
+    let response = await fetch(`${baseUrl}/orders`);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { orders: [], count: 0 });
+
+    const oldest = store.create({ customerId: "cust-1", sku: "A", quantity: 1 });
+    const newest = store.create({ customerId: "cust-2", sku: "B", quantity: 1 });
+    const middle = store.create({ customerId: "cust-1", sku: "C", quantity: 1 });
+    oldest.createdAt = "2024-01-01T00:00:00.000Z";
+    newest.createdAt = "2024-01-03T00:00:00.000Z";
+    middle.createdAt = "2024-01-02T00:00:00.000Z";
+
+    response = await fetch(`${baseUrl}/orders`);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { orders: [newest, middle, oldest], count: 3 });
+
+    response = await fetch(`${baseUrl}/orders?customerId=cust-1`);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { orders: [middle, oldest], count: 2 });
+
+    for (const customerId of ["missing", "cust", "%20cust-1%20"]) {
+      response = await fetch(`${baseUrl}/orders?customerId=${customerId}`);
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), { orders: [], count: 0 });
+    }
+  });
+
+  it("GET /orders rejects blank customerId", async () => {
+    for (const customerId of ["", "%20%20", "%09"]) {
+      const response = await fetch(`${baseUrl}/orders?customerId=${customerId}`);
+      assert.equal(response.status, 400);
+      const body = (await response.json()) as { error: string };
+      assert.ok(body.error);
+    }
+  });
+
   it("POST /orders creates an order and GET retrieves it", async () => {
     const createResponse = await fetch(`${baseUrl}/orders`, {
       method: "POST",

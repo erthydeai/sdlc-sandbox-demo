@@ -30,6 +30,7 @@ The Order Intake API lives under `src/` and implements:
 
 - `GET /health`
 - `POST /orders`
+- `GET /orders`
 - `GET /orders/{id}`
 
 Keep the OpenAPI contract, tests, and implementation aligned in the same pull request whenever behaviour changes.
