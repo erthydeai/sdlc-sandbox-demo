@@ -1,0 +1,28 @@
+# Dependencies & build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Environment / secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Azure / Bicep compiled
+*.json.bak
+infra/**/*.json
+!infra/**/*.json.md
+
+# Logs & coverage
+*.log
+coverage/
+.nyc_output/

@@ -1,0 +1,65 @@
+name: Feature (spec-driven)
+description: Spec a feature ready for Copilot's cloud coding agent
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template to capture a clear, testable feature. Keep acceptance criteria concrete so Copilot's cloud agent can open a PR without guessing.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why this change matters in the sandbox (problem, user, constraint).
+      placeholder: As an operator of this AIS sandbox, I need …
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checklist of observable outcomes. Prefer Given/When/Then or bullet criteria.
+      placeholder: |
+        - [ ] Given … When … Then …
+        - [ ] Automated tests cover …
+    validations:
+      required: true
+  - type: textarea
+    id: api_impact
+    attributes:
+      label: API / integration impact
+      description: Endpoints, events, Logic Apps, APIM, Service Bus, or Container Apps affected.
+      placeholder: |
+        - OpenAPI paths to add/change:
+        - Azure Integration Services touchpoints:
+    validations:
+      required: true
+  - type: textarea
+    id: docs_impact
+    attributes:
+      label: Docs impact
+      description: README, OpenAPI, ADRs, or docs/index.md that must land in the same PR.
+      placeholder: |
+        - [ ] docs/openapi/orders-api.yaml
+        - [ ] README.md / docs/index.md
+        - [ ] New or amended ADR
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: Explicit non-goals so the agent does not overbuild.
+      placeholder: Production SKUs, multi-region, custom domains, …
+    validations:
+      required: false
+  - type: dropdown
+    id: ready_for_agent
+    attributes:
+      label: Ready for Copilot cloud agent?
+      options:
+        - "Yes — acceptance criteria are complete"
+        - "No — needs human refinement first"
+    validations:
+      required: true
