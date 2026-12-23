@@ -1,0 +1,155 @@
+openapi: 3.1.0
+info:
+  title: Order Intake API
+  version: 0.1.0
+  summary: Lightweight sample order intake service for the SDLC sandbox
+  description: |
+    Minimal HTTP API used to demonstrate docs-as-code, Copilot-driven changes,
+    and Azure Integration Services fronting a Container Apps workload.
+  contact:
+    name: Ed Hyde
+    url: https://github.com/erthydeai/sdlc-sandbox-demo
+  license:
+    name: MIT
+    identifier: MIT
+# Sandbox sample — no auth required at the API layer (APIM can add keys later).
+security: []
+servers:
+  - url: http://localhost:3000
+    description: Local development
+  - url: https://{apimHost}/orders
+    description: Sandbox via APIM
+    variables:
+      apimHost:
+        default: apim-sandbox.azure-api.net
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      tags: [Health]
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+              example:
+                status: ok
+                service: order-intake
+  /orders:
+    post:
+      operationId: createOrder
+      summary: Accept a new order
+      tags: [Orders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderRequest"
+            example:
+              customerId: cust-42
+              sku: WIDGET-01
+              quantity: 2
+      responses:
+        "201":
+          description: Order accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /orders/{id}:
+    get:
+      operationId: getOrderById
+      summary: Retrieve an order by identifier
+      tags: [Orders]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Order found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [status, service]
+      properties:
+        status:
+          type: string
+          const: ok
+        service:
+          type: string
+          const: order-intake
+    CreateOrderRequest:
+      type: object
+      additionalProperties: false
+      required: [customerId, sku, quantity]
+      properties:
+        customerId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 64
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 1000
+    Order:
+      type: object
+      additionalProperties: false
+      required: [id, customerId, sku, quantity, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        customerId:
+          type: string
+        sku:
+          type: string
+        quantity:
+          type: integer
+        status:
+          type: string
+          enum: [accepted]
+        createdAt:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: string
+tags:
+  - name: Health
+    description: Service probes
+  - name: Orders
+    description: Order intake operations

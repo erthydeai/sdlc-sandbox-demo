@@ -1,0 +1,44 @@
+<!--
+  Sample APIM policy for the Order Intake API.
+  Versioned in Git — keep in sync with docs and infra/modules/apim.bicep.
+-->
+<policies>
+  <inbound>
+    <base />
+    <!-- Correlation for distributed tracing across AIS -->
+    <set-header name="x-correlation-id" exists-action="skip">
+      <value>@(Guid.NewGuid().ToString())</value>
+    </set-header>
+    <!-- Lightweight sandbox rate limit keyed by subscription or IP -->
+    <rate-limit-by-key
+      calls="100"
+      renewal-period="60"
+      counter-key="@(context.Subscription?.Key ?? context.Request.IpAddress)"
+      increment-condition="@(context.Response.StatusCode &lt; 400)" />
+    <cors allow-credentials="false">
+      <allowed-origins>
+        <origin>*</origin>
+      </allowed-origins>
+      <allowed-methods>
+        <method>GET</method>
+        <method>POST</method>
+        <method>OPTIONS</method>
+      </allowed-methods>
+      <allowed-headers>
+        <header>*</header>
+      </allowed-headers>
+    </cors>
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+    <set-header name="x-correlation-id" exists-action="override">
+      <value>@(context.Request.Headers.GetValueOrDefault("x-correlation-id", ""))</value>
+    </set-header>
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>
